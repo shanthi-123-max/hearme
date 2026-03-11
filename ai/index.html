@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="HearMe – AI-powered emotional support. A safe space to talk about heartbreak, loneliness, and relationship problems." />
+  <title>HearMe – You Are Not Alone</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Firebase v9 Compat CDN (no bundler needed) -->
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-analytics-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     GOOGLE LOGIN OVERLAY (shows first)
+     ═══════════════════════════════════════════ -->
+<div id="login-screen" class="login-screen">
+  <div class="login-bg">
+    <div class="login-orb orb-1"></div>
+    <div class="login-orb orb-2"></div>
+    <div class="login-orb orb-3"></div>
+  </div>
+  <div class="login-content">
+    <div class="login-logo-wrap">
+      <div class="login-logo-ring"></div>
+      <div class="login-logo-heart">
+        <svg viewBox="0 0 100 90" xmlns="http://www.w3.org/2000/svg" width="52" height="52">
+          <defs>
+            <linearGradient id="lhGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#FF6B8A"/>
+              <stop offset="50%" style="stop-color:#C084FC"/>
+              <stop offset="100%" style="stop-color:#6BB8FF"/>
+            </linearGradient>
+          </defs>
+          <path d="M50 80 C50 80 10 52 10 30 C10 18 20 10 32 14 C38 16 44 20 50 26 C56 20 62 16 68 14 C80 10 90 18 90 30 C90 52 50 80 50 80Z" fill="url(#lhGrad)"/>
+          <line x1="32" y1="42" x2="32" y2="50" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="39" y1="36" x2="39" y2="56" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="46" y1="32" x2="46" y2="60" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="53" y1="36" x2="53" y2="56" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="60" y1="42" x2="60" y2="50" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+    <h1 class="login-brand">HearMe</h1>
+    <p class="login-tagline">Your safe space to heal, be heard, and grow stronger.</p>
+    <div class="login-welcome-pills">
+      <span class="pill">💔 Heartbreak Support</span>
+      <span class="pill">🌙 Loneliness</span>
+      <span class="pill">💬 Relationship Advice</span>
+      <span class="pill">🌿 Emotional Healing</span>
+    </div>
+    <div class="login-card">
+      <p class="login-card-title">Welcome — You Are Not Alone</p>
+      <p class="login-card-sub">Sign in to begin your healing journey. Your conversations are private and never shared.</p>
+      <button class="google-btn" id="google-signin-btn">
+        <svg class="google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+      <div class="login-divider"><span>or</span></div>
+      <button class="email-btn" id="email-signin-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 01-2.06 0L2 7"/></svg>
+        <span>Continue with Email</span>
+      </button>
+      <p class="login-privacy">🔒 Private &amp; secure. We never read your conversations.</p>
+    </div>
+    <p class="login-footer">Made with 💜 by Vardhan · HearMe &copy; 2025</p>
+  </div>
+</div>
+
+<!-- Google account picker popup -->
+<div id="google-popup" class="google-popup-overlay hidden">
+  <div class="google-popup-card">
+    <div class="popup-header">
+      <svg viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+      <span>Sign in with Google</span>
+      <button class="popup-close-btn" id="popup-close">✕</button>
+    </div>
+    <div class="popup-body">
+      <div class="popup-avatar">👤</div>
+      <h3 class="popup-title">Choose an account</h3>
+      <p class="popup-sub">to continue to HearMe</p>
+      <div class="google-account-list">
+        <button class="google-account-item" data-email="you@gmail.com" data-name="You">
+          <div class="acc-avatar" style="background:linear-gradient(135deg,#FF6B8A,#9B8EC4)">Y</div>
+          <div class="acc-info"><span class="acc-name">Your Account</span><span class="acc-email">you@gmail.com</span></div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9B8EC4" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <button class="google-account-item" id="use-another-account">
+          <div class="acc-avatar" style="background:linear-gradient(135deg,#6BB8FF,#9B8EC4)">+</div>
+          <div class="acc-info"><span class="acc-name">Use another account</span><span class="acc-email">Add a Google account</span></div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9B8EC4" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+      <p class="popup-terms">By continuing, Google will share your name, email address, and profile picture with HearMe.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Email login popup -->
+<div id="email-popup" class="google-popup-overlay hidden">
+  <div class="google-popup-card">
+    <div class="popup-header">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9B8EC4" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 01-2.06 0L2 7"/></svg>
+      <span>Sign in with Email</span>
+      <button class="popup-close-btn" id="email-popup-close">✕</button>
+    </div>
+    <div class="popup-body">
+      <div class="email-form">
+        <div class="email-field"><label>Email address</label><input type="email" id="email-input" placeholder="you@gmail.com" class="email-input" /></div>
+        <div class="email-field"><label>Password</label><input type="password" id="password-input" placeholder="Your password" class="email-input" /></div>
+        <button class="email-submit-btn" id="email-submit">Sign In to HearMe</button>
+      </div>
+      <p class="popup-terms">Your data is private and encrypted.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MAIN WEBSITE
+     ═══════════════════════════════════════════ -->
+<div id="website" class="website hidden">
+
+  <!-- ── NAVBAR ── -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="#home" class="nav-logo">
+        <div class="nav-logo-icon">
+          <svg viewBox="0 0 40 36" xmlns="http://www.w3.org/2000/svg" width="24" height="24">
+            <path d="M20 32 C20 32 4 20 4 12 C4 7 8 4 13 5.5 C15.5 6.3 18 8 20 10.5 C22 8 24.5 6.3 27 5.5 C32 4 36 7 36 12 C36 20 20 32 20 32Z" fill="url(#navHeart)"/>
+            <defs><linearGradient id="navHeart" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#FF6B8A"/><stop offset="100%" style="stop-color:#9B8EC4"/></linearGradient></defs>
+          </svg>
+        </div>
+        <span class="nav-brand">HearMe</span>
+      </a>
+      <div class="nav-links">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#chat" class="nav-link">AI Chat</a>
+        <a href="#healing" class="nav-link">Healing</a>
+        <a href="#founder" class="nav-link">About</a>
+      </div>
+      <div class="nav-user" id="nav-user">
+        <div class="user-avatar" id="user-avatar">U</div>
+        <span class="user-name" id="user-name-display">You</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── HERO SECTION ── -->
+  <section class="hero-section" id="home">
+    <div class="hero-bg">
+      <div class="hero-orb h-orb-1"></div>
+      <div class="hero-orb h-orb-2"></div>
+      <div class="hero-orb h-orb-3"></div>
+    </div>
+    <div class="hero-container">
+      <div class="hero-left">
+        <div class="hero-badge">🌸 AI-Powered Emotional Support</div>
+        <h1 class="hero-title">You Are <span class="hero-gradient">Not Alone</span></h1>
+        <p class="hero-subtitle">HearMe listens, understands, and walks with you through heartbreak, loneliness, and every difficult emotion — with the empathy of a true companion.</p>
+        <div class="hero-affirmation" id="affirmation-text">"Your feelings matter, always."</div>
+        <div class="hero-actions">
+          <a href="#chat" class="btn-primary">Start Talking 💬</a>
+          <a href="#healing" class="btn-secondary">Explore Healing 🌿</a>
+        </div>
+        <div class="hero-trust">
+          <span>🔒 Private</span>
+          <span>24/7 Available</span>
+          <span>✨ Non-judgmental</span>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-logo-wrap">
+          <div class="hero-ring hr-1"></div>
+          <div class="hero-ring hr-2"></div>
+          <div class="hero-ring hr-3"></div>
+          <div class="hero-heart-icon">
+            <svg viewBox="0 0 100 90" xmlns="http://www.w3.org/2000/svg" width="90" height="90">
+              <defs>
+                <linearGradient id="heroHeart" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" style="stop-color:#FF6B8A"/>
+                  <stop offset="50%" style="stop-color:#C084FC"/>
+                  <stop offset="100%" style="stop-color:#6BB8FF"/>
+                </linearGradient>
+              </defs>
+              <path d="M50 80 C50 80 10 52 10 30 C10 18 20 10 32 14 C38 16 44 20 50 26 C56 20 62 16 68 14 C80 10 90 18 90 30 C90 52 50 80 50 80Z" fill="url(#heroHeart)"/>
+              <line x1="32" y1="42" x2="32" y2="50" stroke="white" stroke-width="3" stroke-linecap="round"/>
+              <line x1="39" y1="36" x2="39" y2="56" stroke="white" stroke-width="3" stroke-linecap="round"/>
+              <line x1="46" y1="32" x2="46" y2="60" stroke="white" stroke-width="3" stroke-linecap="round"/>
+              <line x1="53" y1="36" x2="53" y2="56" stroke="white" stroke-width="3" stroke-linecap="round"/>
+              <line x1="60" y1="42" x2="60" y2="50" stroke="white" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+        <!-- Mood selector card -->
+        <div class="hero-mood-card">
+          <p class="mood-card-title">How are you feeling?</p>
+          <div class="mood-grid-web">
+            <button class="mood-btn" data-mood="heartbroken">💔<span>Heartbroken</span></button>
+            <button class="mood-btn" data-mood="sad">😢<span>Sad</span></button>
+            <button class="mood-btn" data-mood="lonely">🌙<span>Lonely</span></button>
+            <button class="mood-btn" data-mood="anxious">😰<span>Anxious</span></button>
+            <button class="mood-btn" data-mood="angry">😤<span>Angry</span></button>
+            <button class="mood-btn" data-mood="confused">😕<span>Confused</span></button>
+            <button class="mood-btn" data-mood="numb">🫥<span>Numb</span></button>
+            <button class="mood-btn" data-mood="hopeful">🌱<span>Hopeful</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FEATURES STRIP ── -->
+  <section class="features-strip">
+    <div class="features-container">
+      <div class="feature-item">
+        <span class="fi-icon">💬</span>
+        <div><strong>Emotional AI Chat</strong><p>Deep, empathetic conversations that truly understand you</p></div>
+      </div>
+      <div class="feature-item">
+        <span class="fi-icon">📱</span>
+        <div><strong>Screenshot Analysis</strong><p>Upload chats for AI-powered relationship insights</p></div>
+      </div>
+      <div class="feature-item">
+        <span class="fi-icon">🌿</span>
+        <div><strong>Healing & Growth</strong><p>Daily guidance, affirmations &amp; breathing exercises</p></div>
+      </div>
+      <div class="feature-item">
+        <span class="fi-icon">🔒</span>
+        <div><strong>Completely Private</strong><p>Your conversations are yours alone — always</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── AI CHAT SECTION ── -->
+  <section class="chat-section" id="chat">
+    <div class="section-container">
+      <div class="section-header">
+        <h2 class="section-title-lg">Talk to <span class="hero-gradient">HearMe AI</span></h2>
+        <p class="section-desc">Share what's on your heart. The AI listens without judgment, understands deeply, and responds with genuine empathy.</p>
+      </div>
+      <div class="chat-layout">
+        <!-- Left sidebar -->
+        <div class="chat-sidebar">
+          <div class="sidebar-profile">
+            <div class="ai-avatar-web">
+              <svg viewBox="0 0 100 90" xmlns="http://www.w3.org/2000/svg" width="32" height="32">
+                <path d="M50 80 C50 80 10 52 10 30 C10 18 20 10 32 14 C38 16 44 20 50 26 C56 20 62 16 68 14 C80 10 90 18 90 30 C90 52 50 80 50 80Z" fill="url(#sideHeart)"/>
+                <defs><linearGradient id="sideHeart" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#FF6B8A"/><stop offset="100%" style="stop-color:#9B8EC4"/></linearGradient></defs>
+              </svg>
+            </div>
+            <div>
+              <div class="ai-name-web">HearMe AI</div>
+              <div class="ai-status-web"><span class="status-dot"></span>Online &amp; listening</div>
+            </div>
+          </div>
+          <div class="emotion-indicator" id="emotion-indicator">
+            <span id="emotion-label">💜 I sense you need support</span>
+          </div>
+          <div class="sidebar-tips">
+            <p class="tips-title">You can talk about…</p>
+            <ul class="tips-list">
+              <li>💔 Heartbreak &amp; breakups</li>
+              <li>🌙 Loneliness &amp; isolation</li>
+              <li>😰 Anxiety &amp; overthinking</li>
+              <li>💑 Relationship problems</li>
+              <li>😤 Anger &amp; frustration</li>
+              <li>🌱 Personal growth</li>
+            </ul>
+          </div>
+          <button class="upload-chat-btn" id="upload-screenshot-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
+            Analyze a Screenshot
+          </button>
+        </div>
+        <!-- Chat window -->
+        <div class="chat-window">
+          <div class="chat-messages" id="chat-messages">
+            <div class="chat-date-divider"><span>Today</span></div>
+            <div class="message ai-message">
+              <div class="ai-bubble">
+                <p>Hello, beautiful soul 🌸</p>
+                <p>I'm HearMe, your emotional companion. I'm here to listen without judgment, understand your feelings, and walk with you through whatever you're going through.</p>
+                <p>What's on your heart today? You can be completely honest with me.</p>
+              </div>
+              <span class="msg-time">Just now</span>
+            </div>
+            <div class="message ai-message suggestion-chips-container">
+              <div class="suggestion-chips">
+                <button class="chip" onclick="sendSuggestion('I\'m going through a heartbreak')">💔 I'm heartbroken</button>
+                <button class="chip" onclick="sendSuggestion('I feel very lonely lately')">🌙 Feeling lonely</button>
+                <button class="chip" onclick="sendSuggestion('I need relationship advice')">💬 Relationship advice</button>
+                <button class="chip" onclick="sendSuggestion('I am feeling very anxious and overwhelmed')">😰 Feeling anxious</button>
+              </div>
+            </div>
+          </div>
+          <div class="chat-input-area">
+            <div class="chat-input-row">
+              <button class="attach-btn" id="attach-file-btn" title="Upload Screenshot">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </button>
+              <textarea id="chat-input" class="chat-input" placeholder="Share what's in your heart…" rows="1"></textarea>
+              <button class="send-btn" id="send-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <input type="file" id="file-input" accept="image/*" style="display:none" />
+  </section>
+
+  <!-- ── HEALING & GROWTH SECTION ── -->
+  <section class="healing-section" id="healing">
+    <div class="section-container">
+      <div class="section-header">
+        <h2 class="section-title-lg">Healing &amp; <span class="hero-gradient">Growth</span></h2>
+        <p class="section-desc">Your journey toward healing is valid and beautiful. Every small step forward counts.</p>
+      </div>
+
+      <!-- Daily card -->
+      <div class="daily-card-web">
+        <div class="daily-left">
+          <div class="daily-icon" id="daily-card-icon">✨</div>
+          <div>
+            <p class="daily-label">Today's Message for You</p>
+            <p class="daily-card-text" id="daily-text">Loading your message…</p>
+          </div>
+        </div>
+        <button class="refresh-btn" id="refresh-daily">New Message ↻</button>
+      </div>
+
+      <!-- Healing topics grid -->
+      <div class="healing-topics-grid">
+        <div class="heal-card-web" onclick="showHealingTopic('heartbreak')">
+          <div class="heal-icon-web">💔</div>
+          <h4>After Heartbreak</h4>
+          <p>Rebuild yourself with love and patience</p>
+          <span class="heal-cta">Read More →</span>
+        </div>
+        <div class="heal-card-web" onclick="showHealingTopic('self-love')">
+          <div class="heal-icon-web">🌸</div>
+          <h4>Self-Love</h4>
+          <p>You deserve your own love first</p>
+          <span class="heal-cta">Read More →</span>
+        </div>
+        <div class="heal-card-web" onclick="showHealingTopic('anxiety')">
+          <div class="heal-icon-web">🍃</div>
+          <h4>Calm Anxiety</h4>
+          <p>Breathe. You are safe right now.</p>
+          <span class="heal-cta">Read More →</span>
+        </div>
+        <div class="heal-card-web" onclick="showHealingTopic('growth')">
+          <div class="heal-icon-web">🌱</div>
+          <h4>Personal Growth</h4>
+          <p>Become the person you deserve to be</p>
+          <span class="heal-cta">Read More →</span>
+        </div>
+        <div class="heal-card-web" onclick="showHealingTopic('loneliness')">
+          <div class="heal-icon-web">🌙</div>
+          <h4>Overcoming Loneliness</h4>
+          <p>Connection begins within yourself</p>
+          <span class="heal-cta">Read More →</span>
+        </div>
+        <div class="heal-card-web" onclick="showHealingTopic('motivation')">
+          <div class="heal-icon-web">⚡</div>
+          <h4>Motivation</h4>
+          <p>Rise stronger than you were before</p>
+          <span class="heal-cta">Read More →</span>
+        </div>
+      </div>
+
+      <!-- Affirmations + Breathing side by side -->
+      <div class="healing-bottom-row">
+        <div class="affirmations-panel">
+          <h3 class="panel-title">Daily Affirmations</h3>
+          <div class="affirmation-cards" id="affirmation-cards"></div>
+        </div>
+        <div class="breathing-panel">
+          <h3 class="panel-title">Calm Your Mind</h3>
+          <div class="breath-card">
+            <div class="breath-circle" id="breath-circle"><span id="breath-text">Inhale</span></div>
+            <p class="breath-guide" id="breath-guide">Click the circle to begin a calming breathing exercise</p>
+            <button class="breath-btn" id="breath-btn">Start Breathing</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOUNDER SECTION ── -->
+  <section class="founder-section" id="founder">
+    <div class="section-container">
+      <div class="founder-layout">
+        <div class="founder-left">
+          <div class="founder-avatar-web">
+            <div class="fa-ring"></div>
+            <div class="fa-inner">V</div>
+          </div>
+          <h2 class="founder-name-web">Vardhan</h2>
+          <p class="founder-role-web">Founder &amp; Visionary of HearMe</p>
+          <div class="founder-badge-web">🇮🇳 Young Entrepreneur from India</div>
+          <div class="founder-stats">
+            <div class="fstat"><span class="fstat-num">∞</span><span class="fstat-label">Empathy</span></div>
+            <div class="fstat"><span class="fstat-num">24/7</span><span class="fstat-label">Available</span></div>
+            <div class="fstat"><span class="fstat-num">🔒</span><span class="fstat-label">Private</span></div>
+          </div>
+        </div>
+        <div class="founder-right">
+          <h3 class="founder-story-title">The Story Behind HearMe</h3>
+          <p>Vardhan built HearMe from a deeply personal place — a belief that <em>no one should feel alone during emotional pain.</em></p>
+          <p>As a young entrepreneur from India, Vardhan witnessed how heartbreaks, loneliness, and emotional struggles silently devastate people who have no one to turn to. He asked himself: <em>What if technology could be that compassionate friend?</em></p>
+          <p>And so HearMe was born — a platform where artificial intelligence meets genuine empathy.</p>
+
+          <div class="mission-card-web">
+            <div class="mission-icon-web">💡</div>
+            <div>
+              <h4>The Mission</h4>
+              <p>To combine <strong>artificial intelligence, empathy, and technology</strong> to build a platform where people can express their deepest feelings and receive thoughtful, intelligent, and heartfelt advice.</p>
+            </div>
+          </div>
+
+          <div class="vardhan-quote">
+            <div class="quote-mark-web">"</div>
+            <blockquote>
+              <p>I want every person who opens HearMe to feel one thing the moment they enter: <strong>you are not alone.</strong></p>
+              <p>Every difficult emotion, every heartbreak, every sleepless night — these are not weaknesses. They are proof that you love deeply and feel fully.</p>
+              <p>Stay strong. Value your life. Remember that every painful chapter eventually turns the page to something more beautiful than you can imagine right now.</p>
+              <footer>— Vardhan, Founder of HearMe</footer>
+            </blockquote>
+          </div>
+
+          <div class="values-grid-web">
+            <div class="vg-item">💜 Empathy First</div>
+            <div class="vg-item">🔒 Complete Privacy</div>
+            <div class="vg-item">🌱 Emotional Growth</div>
+            <div class="vg-item">🤝 Non-Judgmental</div>
+            <div class="vg-item">✨ Authentic Healing</div>
+            <div class="vg-item">🌍 Accessible to All</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-logo">
+        <div class="nav-logo-icon">
+          <svg viewBox="0 0 40 36" xmlns="http://www.w3.org/2000/svg" width="22" height="22">
+            <path d="M20 32 C20 32 4 20 4 12 C4 7 8 4 13 5.5 C15.5 6.3 18 8 20 10.5 C22 8 24.5 6.3 27 5.5 C32 4 36 7 36 12 C36 20 20 32 20 32Z" fill="url(#footHeart)"/>
+            <defs><linearGradient id="footHeart" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#FF6B8A"/><stop offset="100%" style="stop-color:#9B8EC4"/></linearGradient></defs>
+          </svg>
+        </div>
+        <span class="nav-brand">HearMe</span>
+      </div>
+      <p class="footer-tagline">You are not alone. HearMe is always here. 💜</p>
+      <p class="footer-copy">Made with love by Vardhan · &copy; 2025 HearMe · All conversations are private</p>
+    </div>
+  </footer>
+
+</div><!-- end #website -->
+
+<!-- ── HEALING TOPIC MODAL ── -->
+<div id="healing-modal" class="modal-overlay hidden">
+  <div class="modal-card-web">
+    <button class="modal-close" id="modal-close">✕</button>
+    <div class="modal-icon" id="modal-icon"></div>
+    <h3 id="modal-title"></h3>
+    <div class="modal-body" id="modal-body"></div>
+    <button class="modal-chat-btn" id="modal-chat-btn">Talk to HearMe AI →</button>
+  </div>
+</div>
+
+<!-- ── SCREENSHOT ANALYSIS MODAL ── -->
+<div id="analysis-modal" class="modal-overlay hidden">
+  <div class="modal-card-web">
+    <button class="modal-close" id="analysis-modal-close">✕</button>
+    <div class="modal-icon">📱</div>
+    <h3>Conversation Analysis</h3>
+    <div id="analysis-state-upload">
+      <p class="analysis-info">Upload a screenshot of a conversation and HearMe AI will analyze the emotional tone, detect misunderstandings, and suggest healthy responses.</p>
+      <label class="upload-zone" id="upload-zone">
+        <input type="file" id="analysis-file-input" accept="image/*" style="display:none"/>
+        <div class="upload-content">
+          <div class="upload-icon">📷</div>
+          <p>Click to upload screenshot</p>
+          <span>Supports JPG, PNG, WEBP</span>
+        </div>
+      </label>
+    </div>
+    <div id="analysis-state-result" class="hidden">
+      <div class="analysis-preview-container">
+        <img id="analysis-preview" src="" alt="Uploaded conversation" class="analysis-preview"/>
+      </div>
+      <div class="analysis-result" id="analysis-result"></div>
+      <button class="modal-chat-btn" id="analysis-retry-btn">Analyze Another</button>
+    </div>
+  </div>
+</div>
+
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
